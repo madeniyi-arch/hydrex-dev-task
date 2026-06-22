@@ -1,0 +1,32 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: |
+      npm install
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    command: |
+      npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  app:
+    name: App
+    commands:
+      start: |
+        ona environment port open 3000 --dont-wait --admission creator_only --name App
+        ona environment port open 3099 --dont-wait --admission creator_only --name App
+        HOST=0.0.0.0 DANGEROUSLY_DISABLE_HOST_CHECK=true BROWSER=none npm start
+      ready: |
+        curl -sf http://localhost:3000 >/dev/null
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
